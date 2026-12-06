@@ -126,7 +126,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         setPadding(10, 8, 10, 8)
     }
     private fun button(value: String, action: () -> Unit) = Button(this).apply {
-        text = value; isAllCaps = false; setTextColor(Color.WHITE); background = bg(blue)
+        text = value; isAllCaps = false; setTextColor(Color.WHITE); background = bg(avpGold,dp(8).toFloat()); setTextColor(blue)
         setOnClickListener { action() }
     }
     private fun portrait() { if (requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_PORTRAIT) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
@@ -135,8 +135,8 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
     private fun card(): LinearLayout = LinearLayout(this).apply {
         orientation=LinearLayout.VERTICAL; background=bg(Color.rgb(25,36,53),dp(18).toFloat());setPadding(dp(16),dp(12),dp(16),dp(12))
     }
-    private fun pill(label:String, color:Int=blue, action:()->Unit):TextView = txt(label,14f).apply {
-        gravity=Gravity.CENTER;setTypeface(null,Typeface.BOLD);background=bg(color,dp(22).toFloat());setOnClickListener { action() }
+    private fun pill(label:String, color:Int=blue, action:()->Unit):TextView = txt(label,16f).apply {
+        gravity=Gravity.CENTER;setTypeface(null,Typeface.BOLD);background=bg(avpGold,dp(8).toFloat());setTextColor(blue);setOnClickListener { action() }
     }
     private fun base(title: String) {
         root = LinearLayout(this).apply {
@@ -171,14 +171,15 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         save()
     }
     private fun home() {
-        studioOpen=false;portrait();base("AVP LIVE")
+        studioOpen=false;portrait();base("AVP LIVE 1.1")
         root.addView(txt("Central de partidas",23f).apply {setTypeface(null,Typeface.BOLD)})
         root.addView(txt("Gerencie seus jogos e entre no estúdio de transmissão.",13f).apply {setTextColor(0xFFB8C8DC.toInt())})
         fun homeButton(label: String, color: Int, action: () -> Unit): TextView = pill(label,color,action).apply {
-            background=bg(color,dp(40).toFloat())
-            minHeight=dp(54)
+            background=bg(avpGold,dp(8).toFloat())
+            setTextColor(blue)
+            minHeight=dp(64)
             setPadding(dp(16),dp(8),dp(16),dp(8))
-            textSize=14f
+            textSize=17f
             elevation=dp(3).toFloat()
         }
         val newCard=card()
@@ -710,8 +711,9 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
     private fun roundAction(label: String, color: Int = blue, action: () -> Unit): TextView = txt(label, 13f).apply {
         gravity = Gravity.CENTER
         setTypeface(null, Typeface.BOLD)
-        background = bg(color, dp(30).toFloat())
-        minHeight = dp(48)
+        background = bg(avpGold, dp(8).toFloat())
+        setTextColor(blue)
+        minHeight = dp(56)
         setPadding(dp(7),dp(5),dp(7),dp(5))
         setOnClickListener { action() }
     }
@@ -771,7 +773,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         studioOpen=true
         muteButton = null
         landscape()
-        base("AVP LIVE  •  AO VIVO  •  v1.0")
+        base("AVP LIVE  •  AO VIVO  •  v1.1")
         // Compactar o cabeçalho e respeitar as barras do Android.
         root.fitsSystemWindows = true
         (root.getChildAt(0) as LinearLayout).apply {
@@ -864,7 +866,8 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
             txt(symbol,24f).apply {
                 gravity=Gravity.CENTER
                 setTypeface(null,Typeface.BOLD)
-                background=bg(color,dp(100).toFloat())
+                background=bg(avpGold,dp(8).toFloat())
+                setTextColor(blue)
                 setPadding(0,0,0,0)
                 setOnClickListener { action() }
             }
@@ -872,7 +875,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
             val group=LinearLayout(this).apply {
                 orientation=LinearLayout.HORIZONTAL
                 gravity=Gravity.CENTER_VERTICAL
-                background=bg(0xFF102D4F.toInt(),dp(32).toFloat())
+                background=bg(blue,dp(8).toFloat())
                 setPadding(dp(4),dp(2),dp(4),dp(2))
             }
             val left=circle("−",0xFF304A6A.toInt(),minus)
