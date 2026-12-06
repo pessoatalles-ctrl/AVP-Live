@@ -172,7 +172,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         save()
     }
     private fun home() {
-        studioOpen=false;portrait();base("AVP LIVE 1.3")
+        studioOpen=false;portrait();base("AVP LIVE 1.4")
         root.addView(txt("Central de partidas",23f).apply {setTypeface(null,Typeface.BOLD)})
         root.addView(txt("Gerencie seus jogos e entre no estúdio de transmissão.",13f).apply {setTextColor(0xFFB8C8DC.toInt())})
         fun homeButton(label: String, color: Int, action: () -> Unit): TextView = pill(label,color,action).apply {
@@ -717,11 +717,11 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         studioOpen=true
         muteButton = null
         landscape()
-        base("AVP LIVE  •  CIRCUITO AVP MINEIRO  •  v1.3")
+        base("AVP LIVE  •  CIRCUITO AVP MINEIRO  •  v1.4")
         // Compactar o cabeçalho e respeitar as barras do Android.
         root.fitsSystemWindows = true
         (root.getChildAt(0) as LinearLayout).apply {
-            (getChildAt(0) as TextView).textSize = 15f
+            (0 until childCount).map { getChildAt(it) }.filterIsInstance<TextView>().firstOrNull()?.textSize = 15f
             minimumHeight = 0
         }
         val m=matches[selected]
