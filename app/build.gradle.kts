@@ -10,7 +10,7 @@ android {
             keyPassword = "android"
         }
     }
-    defaultConfig { applicationId = "br.com.avplive"; minSdk = 26; targetSdk = 35; versionCode = 2; versionName = "1.1" }
+    defaultConfig { applicationId = "br.com.avplive"; minSdk = 26; targetSdk = 35; versionCode = 3; versionName = "1.3" }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
