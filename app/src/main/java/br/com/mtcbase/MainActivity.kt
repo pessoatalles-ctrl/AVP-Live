@@ -513,7 +513,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
     /** Overlay visual da prévia. Não faz parte do stream da câmera nem do arquivo codificado. */
     private inner class ScoreOverlay(context: android.content.Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val hashtagArtwork: Bitmap? = null
+        private val hashtagArtwork: Bitmap? = BitmapFactory.decodeResource(resources, R.drawable.avp_logo)
         private val shield: Bitmap? = null
         // Remove apenas o branco conectado às bordas, preservando o branco interno dos escudos.
         private fun removeWhiteBackground(source: Bitmap): Bitmap {
@@ -571,7 +571,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
             // Arte original #vaiMenINAS, integrada como imagem única (miniatura).
             canvas.save()
             val brandScale=minOf(width/1280f,height/720f)
-            val markW=190f*brandScale
+            val markW=102f*brandScale
             val markH=102f*brandScale
             val markLeft=20f*brandScale
             val markTop=18f*brandScale
