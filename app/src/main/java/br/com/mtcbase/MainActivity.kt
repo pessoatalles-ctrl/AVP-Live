@@ -77,7 +77,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
     private val blue = Color.rgb(20, 43, 83)
     private val avpGold = Color.rgb(255, 205, 40)
     private val cyan = Color.rgb(44, 180, 211)
-    private val dark = Color.rgb(13, 18, 24)
+    private val dark = Color.rgb(8, 36, 82)
     private var matches = mutableListOf<JSONObject>()
     private var selected = -1
     private var a = 0; private var b = 0; private var sa = 0; private var sb = 0; private var server = 0
@@ -596,115 +596,57 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         }
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            // A hashtag deve aparecer mesmo antes de selecionar uma partida.
-            // Arte original #vaiMenINAS, integrada como imagem única (miniatura).
-            canvas.save()
-            val brandScale=minOf(width/1280f,height/720f)
-            val markW=102f*brandScale
-            val markH=102f*brandScale
-            val markLeft=20f*brandScale
-            val markTop=18f*brandScale
-            paint.shader=null
-            paint.style=Paint.Style.FILL
-            paint.alpha=210
-            paint.isFilterBitmap=true
-            val artwork=hashtagArtwork
-            if(artwork!=null && !artwork.isRecycled) {
-                canvas.drawBitmap(artwork,null,android.graphics.RectF(markLeft,markTop,markLeft+markW,markTop+markH),paint)
-            } else {
-                // Marca de segurança: não deixa a identificação desaparecer caso o JPEG falhe.
-                paint.shader=null
-                paint.alpha=255
-                paint.typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD_ITALIC)
-                paint.textAlign=Paint.Align.RIGHT
-                paint.textSize=34f*brandScale
-                paint.setShadowLayer(4f*brandScale,1f,2f,0xFF00122C.toInt())
-                paint.color=0xFFFFFFFF.toInt()
-                paint.textAlign=Paint.Align.LEFT
-                canvas.drawText("AVP MINEIRO",markLeft,markTop+45f*brandScale,paint)
-                paint.clearShadowLayer()
-                paint.textAlign=Paint.Align.LEFT
-            }
-            paint.alpha=255
-            canvas.restore()
             val m=matches.getOrNull(selected) ?: return
-            // Barra horizontal, centralizada na base do vídeo, também enviada ao YouTube.
-            val scale=minOf(width/1280f,height/720f)
-            val barW=870f
-            val barH=88f
-            val scoreboardScale=0.85f
+            val navy=0xFF082452.toInt()
+            val yellow=0xFFFFCD28.toInt()
             canvas.save()
-            val actualScale=scale*scoreboardScale
-            canvas.translate((width-barW*actualScale)/2f,height-24f*scale-barH*actualScale)
-            canvas.scale(actualScale,actualScale)
-            val body=android.graphics.RectF(0f,0f,barW,barH)
-            paint.style=Paint.Style.FILL
-            // Azul acompanha sempre o Minas; magenta acompanha sempre o adversário.
-            val minasBlue=0xFF064B91.toInt()
-            val rivalPink=0xFF967000.toInt()
-            paint.shader=android.graphics.LinearGradient(0f,0f,barW,0f,
-                if(minasOnRight) intArrayOf(rivalPink,0xFF493700.toInt(),0xFF06244A.toInt(),minasBlue)
-                else intArrayOf(minasBlue,0xFF06244A.toInt(),0xFF493700.toInt(),rivalPink),
-                floatArrayOf(0f,0.43f,0.57f,1f),android.graphics.Shader.TileMode.CLAMP)
-            canvas.drawRoundRect(body,36f,36f,paint)
-            paint.shader=null
-            paint.style=Paint.Style.STROKE
-            paint.strokeWidth=3f
-            paint.color=0xFFFFD344.toInt()
-            canvas.drawRoundRect(body,36f,36f,paint)
-            paint.style=Paint.Style.FILL
-            // Mesmo eixo horizontal para o centro dos escudos e dos nomes.
-            val teamRowCenterY=44f
-            fun logo(bmp: Bitmap?, x: Float) {
-                if(bmp==null) return
-                val side=64f
-                val ratio=minOf(side/bmp.width,side/bmp.height)
-                val w=bmp.width*ratio;val h=bmp.height*ratio
-                paint.color=Color.WHITE
-                paint.alpha=255
-                paint.isFilterBitmap=true
-                canvas.drawBitmap(bmp,null,android.graphics.RectF(x+(side-w)/2,teamRowCenterY-h/2,x+(side+w)/2,teamRowCenterY+h/2),paint)
+            canvas.scale(width/1280f,height/720f)
+            paint.shader=null;paint.alpha=255
+            rect(canvas,0f,0f,1280f,124f,navy)
+            rect(canvas,0f,622f,1280f,98f,navy)
+            fun stripe(points:FloatArray) {
+                val path=android.graphics.Path()
+                path.moveTo(points[0],points[1])
+                for(i in 2 until points.size step 2) path.lineTo(points[i],points[i+1])
+                path.close();paint.color=yellow;paint.style=Paint.Style.FILL;canvas.drawPath(path,paint)
             }
-            val leftLogo: Bitmap? = null
-            val rightLogo: Bitmap? = null
-            logo(leftLogo,20f)
-            logo(rightLogo,barW-84f)
-            fun centered(t:String,x:Float,y:Float,size:Float,color:Int) {
-                paint.color=color;paint.typeface=Typeface.DEFAULT_BOLD;paint.textSize=size
-                paint.textAlign=Paint.Align.CENTER
-                canvas.drawText(t,x,y,paint)
-                paint.textAlign=Paint.Align.LEFT
+            stripe(floatArrayOf(0f,0f,250f,0f,0f,175f))
+            stripe(floatArrayOf(0f,690f,190f,720f,0f,720f))
+            stripe(floatArrayOf(750f,720f,1280f,638f,1280f,720f))
+            paint.color=Color.WHITE;paint.style=Paint.Style.STROKE;paint.strokeWidth=2f
+            canvas.drawRoundRect(16f,124f,1264f,622f,12f,12f,paint)
+            paint.style=Paint.Style.FILL
+            hashtagArtwork?.let { canvas.drawBitmap(it,null,android.graphics.RectF(18f,5f,158f,145f),paint) }
+            fun center(t:String,x:Float,y:Float,size:Float,color:Int,max:Float=300f) {
+                paint.color=color;paint.typeface=Typeface.DEFAULT_BOLD;paint.textSize=size;paint.textAlign=Paint.Align.CENTER
+                while(paint.measureText(t)>max && paint.textSize>8f) paint.textSize-=1f
+                canvas.drawText(t,x,y,paint);paint.textAlign=Paint.Align.LEFT
             }
-            val teamA=m.optString("teamA","DUPLA A").ifBlank { "DUPLA A" }
-            val teamB=m.optString("teamB","DUPLA B").ifBlank { "DUPLA B" }
-            // Nomes próximos aos escudos, sem invadir a área dos sets e pontos.
-            // Alinhamento à esquerda para Minas e à direita para o adversário.
-            fun teamName(value: String, x: Float, align: Paint.Align) {
-                val names=value.uppercase().split("/").map { it.trim() }.take(2)
-                paint.typeface=Typeface.DEFAULT_BOLD
-                paint.color=Color.WHITE
-                paint.textAlign=align
-                names.forEachIndexed { i,name ->
-                    paint.textSize=23f
-                    while(paint.measureText(name)>245f && paint.textSize>8f) paint.textSize-=1f
-                    canvas.drawText(name,x,if(names.size==1) 52f else 35f+i*29f,paint)
+            fun team(x:Float,name:String,points:Int,sets:Int,serving:Boolean) {
+                rect(canvas,x,26f,294f,66f,yellow)
+                rect(canvas,x,24f,294f,61f,navy)
+                paint.color=Color.WHITE;paint.style=Paint.Style.STROKE;paint.strokeWidth=1.5f
+                canvas.drawRoundRect(x,24f,x+294f,85f,9f,9f,paint);paint.style=Paint.Style.FILL
+                val names=name.uppercase().split("/").map{it.trim()}.take(2)
+                names.forEachIndexed { i,n -> center(n,x+147f,if(names.size==1) 64f else 47f+i*25f,23f,Color.WHITE,270f) }
+                for(i in 0..1) {
+                    paint.color=if(i<sets) yellow else Color.WHITE
+                    paint.style=if(i<sets) Paint.Style.FILL else Paint.Style.STROKE
+                    paint.strokeWidth=2f;canvas.drawCircle(x+134f+i*26f,106f,8f,paint)
                 }
-                paint.textAlign=Paint.Align.LEFT
+                paint.style=Paint.Style.FILL
+                if(serving) {paint.color=yellow;canvas.drawCircle(x+12f,106f,7f,paint)}
             }
-            teamName(if(minasOnRight) teamB else teamA,15f,Paint.Align.LEFT)
-            teamName(if(minasOnRight) teamA else teamB,855f,Paint.Align.RIGHT)
-            // Ordem: escudo | nome | sets | pontos | × | pontos | sets | nome | escudo.
-            // Sets menores e em cor diferente dos pontos principais.
-            val leftIsMinas=!minasOnRight
-            centered((if(leftIsMinas) sa else sb).toString(),292f,59f,28f,if(leftIsMinas) 0xFF6DE6FF.toInt() else 0xFFFFD344.toInt())
-            centered((if(leftIsMinas) a else b).toString(),355f,63f,48f,Color.WHITE)
-            centered("×",435f,57f,30f,Color.WHITE)
-            centered((if(leftIsMinas) b else a).toString(),515f,63f,48f,Color.WHITE)
-            centered((if(leftIsMinas) sb else sa).toString(),578f,59f,28f,if(leftIsMinas) 0xFFFFD344.toInt() else 0xFF6DE6FF.toInt())
-            centered("SETS",292f,78f,10f,if(leftIsMinas) 0xFF6DE6FF.toInt() else 0xFFFFD344.toInt())
-            centered("SETS",578f,78f,10f,if(leftIsMinas) 0xFFFFD344.toInt() else 0xFF6DE6FF.toInt())
-            if(server==(if(leftIsMinas) 0 else 1)) centered("●",322f,27f,16f,if(leftIsMinas) 0xFF65EFFF.toInt() else 0xFFFFD344.toInt())
-            else centered("●",548f,27f,16f,if(leftIsMinas) 0xFFFFD344.toInt() else 0xFF65EFFF.toInt())
+            team(244f,if(minasOnRight)m.optString("teamB") else m.optString("teamA"),if(minasOnRight)b else a,if(minasOnRight)sb else sa,server==if(minasOnRight)1 else 0)
+            team(762f,if(minasOnRight)m.optString("teamA") else m.optString("teamB"),if(minasOnRight)a else b,if(minasOnRight)sa else sb,server==if(minasOnRight)0 else 1)
+            rect(canvas,540f,25f,74f,65f,Color.WHITE)
+            rect(canvas,686f,25f,74f,65f,Color.WHITE)
+            center((if(minasOnRight)b else a).toString(),577f,74f,44f,navy)
+            center((if(minasOnRight)a else b).toString(),723f,74f,44f,navy)
+            center("SET",650f,43f,19f,Color.WHITE)
+            center((sa+sb+1).coerceAtMost(3).toString(),650f,78f,32f,yellow)
+            if(rtmpLive) {rect(canvas,1110f,25f,145f,42f,0xFFC71D25.toInt());center("AO VIVO",1182f,53f,20f,Color.WHITE)}
+            center("CIRCUITO AVP MINEIRO  •  VÔLEI DE PRAIA",500f,677f,25f,Color.WHITE,850f)
             canvas.restore()
         }
     }
@@ -712,8 +654,8 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
     private fun roundAction(label: String, color: Int = blue, action: () -> Unit): TextView = txt(label, 13f).apply {
         gravity = Gravity.CENTER
         setTypeface(null, Typeface.BOLD)
-        background = bg(avpGold, dp(8).toFloat())
-        setTextColor(blue)
+        background = GradientDrawable().apply { setColor(if(color==avpGold) avpGold else dark); cornerRadius=dp(9).toFloat(); setStroke(dp(1),Color.WHITE) }
+        setTextColor(if(color==avpGold) blue else Color.WHITE)
         minHeight = dp(56)
         setPadding(dp(7),dp(5),dp(7),dp(5))
         setOnClickListener { action() }
@@ -774,7 +716,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         studioOpen=true
         muteButton = null
         landscape()
-        base("AVP LIVE  •  AO VIVO  •  v1.1")
+        base("AVP LIVE  •  CIRCUITO AVP MINEIRO  •  v1.2")
         // Compactar o cabeçalho e respeitar as barras do Android.
         root.fitsSystemWindows = true
         (root.getChildAt(0) as LinearLayout).apply {
@@ -818,7 +760,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         scoreColumn.addView(setHistoryLabel,LinearLayout.LayoutParams(-1,0,0.36f))
         refreshStudioScore()
         val previewColumn=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(0,0,dp(4),0) }
-        topRow.addView(previewColumn,LinearLayout.LayoutParams(dp(295),-1))
+        topRow.addView(previewColumn,LinearLayout.LayoutParams(0,-1,0.65f))
         
         val frame=FrameLayout(this).apply { background=bg(Color.BLACK) }
         previewColumn.addView(frame,LinearLayout.LayoutParams(-1,0,1f))
