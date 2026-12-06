@@ -13,8 +13,8 @@
     <application
         android:allowBackup="false"
         android:label="AVP Live"
-        android:icon="@android:drawable/ic_menu_camera"
-        android:roundIcon="@android:drawable/ic_menu_camera"
+        android:icon="@drawable/avp_logo"
+        android:roundIcon="@drawable/avp_logo"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
 
