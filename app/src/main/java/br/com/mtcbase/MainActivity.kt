@@ -191,6 +191,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         quick.addView(homeButton("▶  YouTube",0xFF16436A.toInt()) {youtubeSetup()},LinearLayout.LayoutParams(0,dp(58),1f).apply {setMargins(0,0,dp(5),0)})
         quick.addView(homeButton("⚙  Configurações",0xFF16436A.toInt()) {youtubeSetup()},LinearLayout.LayoutParams(0,dp(58),1f).apply {setMargins(dp(5),0,0,0)})
         root.addView(quick)
+        root.addView(homeButton("MESA iPAD • ABRIR / COPIAR LINK",avpGold) { showMesaLink() },LinearLayout.LayoutParams(-1,dp(64)).apply {setMargins(0,dp(8),0,dp(4))})
         root.addView(txt("PARTIDAS CADASTRADAS  •  ${matches.size}",15f).apply {setTypeface(null,Typeface.BOLD)},LinearLayout.LayoutParams(-1,-2).apply {setMargins(0,dp(12),0,0)})
         val scroll=ScrollView(this)
         val list=LinearLayout(this).apply {orientation=LinearLayout.VERTICAL}
