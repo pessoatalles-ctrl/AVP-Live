@@ -133,16 +133,17 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
     private fun landscape() { if (requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun card(): LinearLayout = LinearLayout(this).apply {
-        orientation=LinearLayout.VERTICAL; background=bg(Color.rgb(25,36,53),dp(18).toFloat());setPadding(dp(16),dp(12),dp(16),dp(12))
+        orientation=LinearLayout.VERTICAL; background=GradientDrawable().apply { setColor(dark); cornerRadius=dp(12).toFloat();setStroke(dp(1),Color.WHITE) };setPadding(dp(16),dp(12),dp(16),dp(12))
     }
     private fun pill(label:String, color:Int=blue, action:()->Unit):TextView = txt(label,16f).apply {
-        gravity=Gravity.CENTER;setTypeface(null,Typeface.BOLD);background=bg(avpGold,dp(8).toFloat());setTextColor(blue);setOnClickListener { action() }
+        gravity=Gravity.CENTER;setTypeface(null,Typeface.BOLD);background=GradientDrawable().apply { setColor(if(color==avpGold) avpGold else dark);cornerRadius=dp(9).toFloat();setStroke(dp(1),Color.WHITE) };setTextColor(if(color==avpGold) blue else Color.WHITE);setOnClickListener { action() }
     }
     private fun base(title: String) {
         root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(dark); setPadding(dp(12), dp(8), dp(12), dp(8))
+            orientation = LinearLayout.VERTICAL; background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(0xFF102F65.toInt(),0xFF031331.toInt())); setPadding(dp(12), dp(8), dp(12), dp(8))
         }
         val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        head.addView(ImageView(this).apply { setImageResource(R.drawable.avp_logo);scaleType=ImageView.ScaleType.FIT_CENTER },LinearLayout.LayoutParams(dp(44),dp(44)))
         head.addView(txt(title, 21f).apply { setTypeface(null, Typeface.BOLD) }, LinearLayout.LayoutParams(0, -2, 1f))
         head.addView(pill("⌂ Início") { if (rtmpMode) Toast.makeText(this, "Encerre a live antes de sair", Toast.LENGTH_SHORT).show() else { showScoreboard = false; home() } })
         root.addView(head)
@@ -171,12 +172,12 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         save()
     }
     private fun home() {
-        studioOpen=false;portrait();base("AVP LIVE 1.1")
+        studioOpen=false;portrait();base("AVP LIVE 1.3")
         root.addView(txt("Central de partidas",23f).apply {setTypeface(null,Typeface.BOLD)})
         root.addView(txt("Gerencie seus jogos e entre no estúdio de transmissão.",13f).apply {setTextColor(0xFFB8C8DC.toInt())})
         fun homeButton(label: String, color: Int, action: () -> Unit): TextView = pill(label,color,action).apply {
-            background=bg(avpGold,dp(8).toFloat())
-            setTextColor(blue)
+            background=GradientDrawable().apply { setColor(if(label.contains("CRIAR") || label.contains("MESA")) avpGold else dark);cornerRadius=dp(9).toFloat();setStroke(dp(1),Color.WHITE) }
+            setTextColor(if(label.contains("CRIAR") || label.contains("MESA")) blue else Color.WHITE)
             minHeight=dp(64)
             setPadding(dp(16),dp(8),dp(16),dp(8))
             textSize=17f
@@ -716,7 +717,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         studioOpen=true
         muteButton = null
         landscape()
-        base("AVP LIVE  •  CIRCUITO AVP MINEIRO  •  v1.2")
+        base("AVP LIVE  •  CIRCUITO AVP MINEIRO  •  v1.3")
         // Compactar o cabeçalho e respeitar as barras do Android.
         root.fitsSystemWindows = true
         (root.getChildAt(0) as LinearLayout).apply {
@@ -809,8 +810,8 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
             txt(symbol,24f).apply {
                 gravity=Gravity.CENTER
                 setTypeface(null,Typeface.BOLD)
-                background=bg(avpGold,dp(8).toFloat())
-                setTextColor(blue)
+                background=GradientDrawable().apply {setColor(dark);cornerRadius=dp(7).toFloat();setStroke(dp(2),avpGold)}
+                setTextColor(Color.WHITE)
                 setPadding(0,0,0,0)
                 setOnClickListener { action() }
             }
@@ -823,7 +824,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
             }
             val left=circle("−",0xFF304A6A.toInt(),minus)
             val value=txt("$name\n${getValue()}",14f).apply { gravity=Gravity.CENTER;setTypeface(null,Typeface.BOLD) }
-            val right=circle("+",avpGold,plus).apply { setTextColor(blue) }
+            val right=circle("+",avpGold,plus)
             group.addView(left,LinearLayout.LayoutParams(dp(54),-1))
             group.addView(value,LinearLayout.LayoutParams(0,-1,1f))
             group.addView(right,LinearLayout.LayoutParams(dp(54),-1))
@@ -883,7 +884,7 @@ recRow.addView(
 
 recRow.addView(
     compact(
-        roundAction("YOUTUBE") {
+        roundAction("▶ INICIAR LIVE",avpGold) {
             if (rtmpMode) {
                 AlertDialog.Builder(this).setTitle("Encerrar live?")
                     .setPositiveButton("ENCERRAR") { _, _ -> stopRtmp(); openStudio() }
