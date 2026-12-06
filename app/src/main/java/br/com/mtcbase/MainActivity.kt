@@ -219,7 +219,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         val old = if (index in matches.indices) matches[index] else JSONObject()
         val fields = listOf(
             "Campeonato" to "championship", "Categoria" to "category", "Data (dd/MM/aaaa)" to "date",
-            "Dupla A (atleta 1 / atleta 2)" to "teamA", "Dupla B (atleta 1 / atleta 2)" to "teamB"
+            "Dupla A — atleta 1" to "a1", "Dupla A — atleta 2" to "a2", "Dupla B — atleta 1" to "b1", "Dupla B — atleta 2" to "b2"
         )
         val wrap = ScrollView(this)
         val form = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(20,8,20,8) }
@@ -230,24 +230,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
             val input=EditText(this).apply { setSingleLine(true); setText(old.optString(key,defaultValue)); hint=label }
             edits[key]=input; form.addView(input)
         }
-        pendingOpponentLogoUri = old.optString("opponentLogoUri","")
-        form.addView(txt("Escudo do adversário",14f).apply { setTextColor(Color.DKGRAY) })
-        val logoRow = LinearLayout(this).apply { gravity=Gravity.CENTER_VERTICAL }
-        opponentLogoPreview = ImageView(this).apply {
-            scaleType=ImageView.ScaleType.FIT_CENTER
-            setPadding(dp(4),dp(4),dp(4),dp(4))
-        }
-        logoRow.addView(opponentLogoPreview,LinearLayout.LayoutParams(dp(72),dp(72)))
-        logoRow.addView(button("Selecionar da galeria") {
-            val pick=Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                addCategory(Intent.CATEGORY_OPENABLE)
-                type="image/*"
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-            }
-            startActivityForResult(pick,opponentLogoRequest)
-        },LinearLayout.LayoutParams(0,dp(55),1f))
-        form.addView(logoRow)
-        updateOpponentLogoPreview()
+        pendingOpponentLogoUri = ""
         form.addView(txt("Formato da partida",14f).apply { setTextColor(Color.DKGRAY) })
         val format = Spinner(this)
         format.adapter=ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,listOf("Set único","Melhor de 3 sets"))
@@ -256,8 +239,10 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         wrap.addView(form)
         AlertDialog.Builder(this).setTitle(if(index<0) "Nova partida" else "Editar partida")
             .setView(wrap).setNegativeButton("Cancelar",null).setPositiveButton("Salvar") { _, _ ->
-                val values=edits.mapValues { it.value.text.toString().trim() }
-                if(values["teamA"].isNullOrEmpty() || values["teamB"].isNullOrEmpty()) {
+                val values=edits.mapValues { it.value.text.toString().trim() }.toMutableMap()
+                values["teamA"]=listOf(values["a1"].orEmpty(),values["a2"].orEmpty()).joinToString(" / ")
+                values["teamB"]=listOf(values["b1"].orEmpty(),values["b2"].orEmpty()).joinToString(" / ")
+                if(listOf("a1","a2","b1","b2").any { values[it].isNullOrBlank() }) {
                     Toast.makeText(this,"Informe as duas equipes",Toast.LENGTH_LONG).show(); editMatch(index)
                 } else {
                     val item=if(index>=0) matches[index] else JSONObject()
@@ -886,27 +871,12 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         serveRow.addView(compact(roundAction("● SAQUE A") { server=0;saveScore();refreshStudioScore() }),rowCell())
         serveRow.addView(compact(roundAction("● SAQUE B") { server=1;saveScore();refreshStudioScore() }),rowCell())
         scoreColumn.addView(serveRow,LinearLayout.LayoutParams(-1,0,1.4f))
-        panelRow(txt("✦ GIFs / EFEITOS",11f).apply { setTypeface(null,Typeface.BOLD);setPadding(dp(3),0,0,0) },0.5f)
-        val effects=LinearLayout(this)
-        listOf(
-            Triple("SUPER RALLY","super_rally.gif","SUPER RALLY"),
-            Triple("SUPER ATAQUE","super_ataque.gif","SUPER ATAQUE"),
-            Triple("MONSTER BLOCK","monster_block.gif","MONSTER BLOCK"),
-            Triple("ON FIRE","on_fire.gif","ON FIRE"),
-            Triple("ICE GIRL","ice_girl.gif","ICE GIRL")
-            // Botão TORCIDA removido a pedido do usuário.
-        ).forEach { (label,asset,fallback) ->
-            effects.addView(compact(roundAction(label,Color.rgb(33,92,140)) { playEffect(asset,fallback) }),rowCell())
-        }
-        panelRow(effects,1.2f)
         val tools=LinearLayout(this)
         fun tool(label: String, action: () -> Unit) {
             tools.addView(compact(roundAction(label,Color.rgb(48,60,76),action)),rowCell())
         }
-        tool("CÂMERA ↺") { if(!rtmpMode && activeRecording==null) { facing=if(facing==CameraSelector.DEFAULT_BACK_CAMERA) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA;bindCamera() } }
         tool("ZOOM −") { if (!rtmpMode) { zoom=(zoom-0.1f).coerceAtLeast(0f);camera?.cameraControl?.setLinearZoom(zoom) } }
         tool("ZOOM +") { if (!rtmpMode) { zoom=(zoom+0.1f).coerceAtMost(1f);camera?.cameraControl?.setLinearZoom(zoom) } }
-        tool("LIMPAR GIF") { clearEffect() }
         tool("⇄ LADOS") {
             minasOnRight=!minasOnRight
             prefs.edit().putBoolean("minas_on_right",minasOnRight).apply()
