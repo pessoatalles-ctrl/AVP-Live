@@ -74,7 +74,8 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
     private val lifecycleRegistry = LifecycleRegistry(this)
     override val lifecycle: Lifecycle get() = lifecycleRegistry
     private val prefs by lazy { getSharedPreferences("mtc_base", MODE_PRIVATE) }
-    private val blue = Color.rgb(0, 72, 119)
+    private val blue = Color.rgb(20, 43, 83)
+    private val avpGold = Color.rgb(255, 205, 40)
     private val cyan = Color.rgb(44, 180, 211)
     private val dark = Color.rgb(13, 18, 24)
     private var matches = mutableListOf<JSONObject>()
@@ -468,6 +469,32 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
             .show()
     }
 
+    private fun showMesaLink() {
+        val field=EditText(this).apply { setSingleLine(true); hint="https://..."; setText(prefs.getString("mesa_url","")) }
+        val dialog=AlertDialog.Builder(this).setTitle("Link da mesa iPad").setMessage("Informe o endereço da mesa AVP. O link precisa apontar para uma mesa publicada e conectada ao estúdio.").setView(field)
+            .setNegativeButton("Cancelar",null)
+            .setNeutralButton("Copiar",null)
+            .setPositiveButton("Abrir",null).create()
+        dialog.setOnShowListener {
+            fun useLink(open:Boolean) {
+                val url=field.text.toString().trim()
+                val uri=Uri.parse(url)
+                if(uri.scheme !in listOf("http","https") || uri.host.isNullOrBlank()) { field.error="Informe um endereço válido"; return }
+                prefs.edit().putString("mesa_url",url).apply()
+                if(open) {
+                    try { startActivity(Intent(Intent.ACTION_VIEW,uri)) } catch(_:Exception) { Toast.makeText(this,"Não foi possível abrir o link",Toast.LENGTH_SHORT).show() }
+                } else {
+                    val clipboard=getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Mesa AVP",url))
+                    Toast.makeText(this,"Link copiado",Toast.LENGTH_SHORT).show()
+                }
+                dialog.dismiss()
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { useLink(false) }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { useLink(true) }
+        }
+        dialog.show()
+    }
     private fun showLiveLink() {
         val url = watchLink
         if (url.isNullOrBlank()) { Toast.makeText(this, "Crie uma live primeiro", Toast.LENGTH_SHORT).show(); return }
@@ -744,7 +771,7 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         studioOpen=true
         muteButton = null
         landscape()
-        base("AVP LIVE  •  AO VIVO  •  v2.6.4")
+        base("AVP LIVE  •  AO VIVO  •  v1.0")
         // Compactar o cabeçalho e respeitar as barras do Android.
         root.fitsSystemWindows = true
         (root.getChildAt(0) as LinearLayout).apply {
@@ -756,16 +783,16 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         val surface = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
         root.addView(surface, LinearLayout.LayoutParams(-1,0,1f))
         val topRow=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
-        surface.addView(topRow,LinearLayout.LayoutParams(-1,0,4.1f))
+        surface.addView(topRow,LinearLayout.LayoutParams(-1,0,5.5f))
         val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(3),0,dp(3),0) }
-        surface.addView(panel,LinearLayout.LayoutParams(-1,0,3.9f))
+        surface.addView(panel,LinearLayout.LayoutParams(-1,0,2.5f))
         fun panelRow(view: View, weight: Float) {
             panel.addView(view, LinearLayout.LayoutParams(-1,0,weight))
         }
         fun rowCell(weight: Float=1f): LinearLayout.LayoutParams =
             LinearLayout.LayoutParams(0,-1,weight).apply { setMargins(dp(3),dp(2),dp(3),dp(2)) }
-        fun compact(view: TextView, size: Float=11f): TextView = view.apply {
-            textSize=size; minHeight=0; minimumHeight=0; setPadding(dp(3),0,dp(3),0)
+        fun compact(view: TextView, size: Float=14f): TextView = view.apply {
+            textSize=size; minHeight=0; minimumHeight=0; setPadding(dp(5),0,dp(5),0)
         }
         val scoreColumn=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(6),0,0,0) }
         topRow.addView(scoreColumn,LinearLayout.LayoutParams(0,-1,1f))
@@ -849,11 +876,11 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
                 setPadding(dp(4),dp(2),dp(4),dp(2))
             }
             val left=circle("−",0xFF304A6A.toInt(),minus)
-            val value=txt("$name\n${getValue()}",11f).apply { gravity=Gravity.CENTER;setTypeface(null,Typeface.BOLD) }
-            val right=circle("+",0xFF0068BB.toInt(),plus)
-            group.addView(left,LinearLayout.LayoutParams(dp(48),-1))
+            val value=txt("$name\n${getValue()}",14f).apply { gravity=Gravity.CENTER;setTypeface(null,Typeface.BOLD) }
+            val right=circle("+",avpGold,plus).apply { setTextColor(blue) }
+            group.addView(left,LinearLayout.LayoutParams(dp(54),-1))
             group.addView(value,LinearLayout.LayoutParams(0,-1,1f))
-            group.addView(right,LinearLayout.LayoutParams(dp(48),-1))
+            group.addView(right,LinearLayout.LayoutParams(dp(54),-1))
             left.setOnClickListener { minus(); value.text="$name\n${getValue()}" }
             right.setOnClickListener { plus(); value.text="$name\n${getValue()}" }
             return group
@@ -863,17 +890,17 @@ class MainActivity : Activity(), LifecycleOwner, ConnectChecker {
         scoreActions.addView(counterGroup("DUPLA B • PONTOS",{b.toString()},{addPoint(false,-1)},{addPoint(false,1)}),rowCell())
         scoreColumn.addView(scoreActions,LinearLayout.LayoutParams(-1,0,1.3f))
         val setActions=LinearLayout(this)
-        setActions.addView(compact(roundAction("✓ FIM SET",Color.rgb(19,117,90)) { finishSet() }),rowCell(0.9f))
+        setActions.addView(compact(roundAction("✓ FIM SET",blue) { finishSet() }),rowCell(0.9f))
         setActions.addView(counterGroup("SETS A",{sa.toString()},{sa=(sa-1).coerceAtLeast(0);saveScore();refreshStudioScore()},{sa++;saveScore();refreshStudioScore()}),rowCell(1.2f))
         setActions.addView(counterGroup("SETS B",{sb.toString()},{sb=(sb-1).coerceAtLeast(0);saveScore();refreshStudioScore()},{sb++;saveScore();refreshStudioScore()}),rowCell(1.2f))
         scoreColumn.addView(setActions,LinearLayout.LayoutParams(-1,0,1.3f))
         val serveRow=LinearLayout(this)
-        serveRow.addView(compact(roundAction("● SAQUE A") { server=0;saveScore();refreshStudioScore() }),rowCell())
-        serveRow.addView(compact(roundAction("● SAQUE B") { server=1;saveScore();refreshStudioScore() }),rowCell())
+        serveRow.addView(compact(roundAction("● SAQUE A",avpGold) { server=0;saveScore();refreshStudioScore() }).apply { setTextColor(blue) },rowCell())
+        serveRow.addView(compact(roundAction("● SAQUE B",avpGold) { server=1;saveScore();refreshStudioScore() }).apply { setTextColor(blue) },rowCell())
         scoreColumn.addView(serveRow,LinearLayout.LayoutParams(-1,0,1.4f))
         val tools=LinearLayout(this)
         fun tool(label: String, action: () -> Unit) {
-            tools.addView(compact(roundAction(label,Color.rgb(48,60,76),action)),rowCell())
+            tools.addView(compact(roundAction(label,blue,action)),rowCell())
         }
         tool("ZOOM −") { if (!rtmpMode) { zoom=(zoom-0.1f).coerceAtLeast(0f);camera?.cameraControl?.setLinearZoom(zoom) } }
         tool("ZOOM +") { if (!rtmpMode) { zoom=(zoom+0.1f).coerceAtMost(1f);camera?.cameraControl?.setLinearZoom(zoom) } }
@@ -921,7 +948,8 @@ recRow.addView(
     rowCell()
 )
 
-recRow.addView(compact(roundAction("↗ COMPARTILHAR LINK", Color.rgb(19,117,90)) { showLiveLink() }, 10f), rowCell(1.5f))
+recRow.addView(compact(roundAction("LINK LIVE", blue) { showLiveLink() }, 13f), rowCell())
+recRow.addView(compact(roundAction("MESA iPAD", avpGold) { showMesaLink() }, 14f).apply { setTextColor(blue) }, rowCell())
 panelRow(recRow, 1.05f)
 
         recordStatus=txt(if (rtmpMode) "Preparando RTMPS..." else "Gravação local inativa • RTMPS pendente",11f)
